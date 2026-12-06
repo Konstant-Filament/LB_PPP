@@ -13,6 +13,7 @@ struct Date
 
 bool isValidDate(const Date& date);
 bool parseDate(const std::string& text, Date& date);
+bool isWeekend(const Date& date);
 std::string formatDate(const Date& date);
 
 #endif

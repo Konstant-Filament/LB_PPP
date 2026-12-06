@@ -38,6 +38,21 @@ namespace
 
         return days[month - 1];
     }
+    int weekdaySundayZero(const Date& date)
+    {
+        // 0 — воскресенье, 1 — понедельник, ..., 6 — суббота.
+        static const int offsets[] = {
+            0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4
+        };
+
+        int year = date.year;
+
+        if (date.month < 3)
+            --year;
+
+        return (year + year / 4 - year / 100 + year / 400 +
+                offsets[date.month - 1] + date.day) % 7;
+    }
 }
 
 bool isValidDate(const Date& date)
@@ -97,4 +112,13 @@ std::string formatDate(const Date& date)
            << std::setw(4) << date.year;
 
     return output.str();
+}
+bool isWeekend(const Date& date)
+{
+    if (!isValidDate(date))
+        return false;
+
+    const int weekday = weekdaySundayZero(date);
+
+    return weekday == 0 || weekday == 6;
 }
