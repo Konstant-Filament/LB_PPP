@@ -16,4 +16,10 @@ bool parseDate(const std::string& text, Date& date);
 bool isWeekend(const Date& date);
 std::string formatDate(const Date& date);
 
+bool calculateDeadline(
+    const Date& startDate,
+    int workingDays,
+    Date& resultDate
+);
+
 #endif

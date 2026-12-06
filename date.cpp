@@ -38,6 +38,31 @@ namespace
 
         return days[month - 1];
     }
+    bool moveToNextDay(Date& date)
+    {
+        if (date.day < daysInMonth(date.month, date.year))
+        {
+            ++date.day;
+            return true;
+        }
+
+        date.day = 1;
+
+        if (date.month < 12)
+        {
+            ++date.month;
+            return true;
+        }
+
+        if (date.year < 9999)
+        {
+            date.month = 1;
+            ++date.year;
+            return true;
+        }
+
+        return false;
+    }
     int weekdaySundayZero(const Date& date)
     {
         // 0 — воскресенье, 1 — понедельник, ..., 6 — суббота.
@@ -121,4 +146,26 @@ bool isWeekend(const Date& date)
     const int weekday = weekdaySundayZero(date);
 
     return weekday == 0 || weekday == 6;
+}
+bool calculateDeadline(
+    const Date& startDate,
+    int workingDays,
+    Date& resultDate)
+{
+    if (!isValidDate(startDate) || workingDays < 0)
+        return false;
+
+    resultDate = startDate;
+    int addedWorkingDays = 0;
+
+    while (addedWorkingDays < workingDays)
+    {
+        if (!moveToNextDay(resultDate))
+            return false;
+
+        if (!isWeekend(resultDate))
+            ++addedWorkingDays;
+    }
+
+    return true;
 }
