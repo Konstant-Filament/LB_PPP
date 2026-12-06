@@ -10,7 +10,9 @@ struct Date
     int year;
 };
 
+
 bool isValidDate(const Date& date);
 bool parseDate(const std::string& text, Date& date);
+std::string formatDate(const Date& date);
 
 #endif

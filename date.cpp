@@ -1,4 +1,6 @@
 #include "date.h"
+#include <iomanip>
+#include <sstream>
 
 namespace
 {
@@ -84,4 +86,15 @@ bool parseDate(const std::string& text, Date& date)
         (yearText[3] - '0');
 
     return isValidDate(date);
+}
+std::string formatDate(const Date& date)
+{
+    std::ostringstream output;
+
+    output << std::setfill('0')
+           << std::setw(2) << date.day << '.'
+           << std::setw(2) << date.month << '.'
+           << std::setw(4) << date.year;
+
+    return output.str();
 }
