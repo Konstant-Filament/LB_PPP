@@ -1,6 +1,80 @@
 #include "app.h"
 
+#include "date.h"
+
+#include <sstream>
+
+namespace
+{
+    bool parseWorkingDays(
+        const std::string& text,
+        int& workingDays)
+    {
+        if (text.empty())
+            return false;
+
+        int value = 0;
+
+        for (char ch : text)
+        {
+            if (ch < '0' || ch > '9')
+                return false;
+
+            int digit = ch - '0';
+
+            if (value > (1000000 - digit) / 10)
+                return false;
+
+            value = value * 10 + digit;
+        }
+
+        workingDays = value;
+
+        return true;
+    }
+}
+
 std::string process(const std::string& input)
 {
-    return "Отримано введення: " + input + "\n";
+    std::istringstream inputStream(input);
+
+    std::string dateText;
+    std::string daysText;
+    std::string extraText;
+
+    if (!(inputStream >> dateText))
+    {
+        return "Помилка: порожній ввід. "
+               "Введіть дату та кількість робочих днів.\n";
+    }
+
+    if (!(inputStream >> daysText))
+    {
+        return "Помилка: після дати вкажіть "
+               "кількість робочих днів.\n";
+    }
+
+    if (inputStream >> extraText)
+    {
+        return "Помилка: після кількості робочих днів "
+               "є зайві дані.\n";
+    }
+
+    Date startDate{};
+
+    if (!parseDate(dateText, startDate))
+    {
+        return "Помилка: дата має бути реальною та записаною "
+               "у форматі ДД.ММ.РРРР.\n";
+    }
+
+    int workingDays = 0;
+
+    if (!parseWorkingDays(daysText, workingDays))
+    {
+        return "Помилка: кількість робочих днів має бути "
+               "цілим числом від 0 до 1000000.\n";
+    }
+
+    return "Вхідні дані коректні.\n";
 }
