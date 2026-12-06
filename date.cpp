@@ -2,6 +2,19 @@
 
 namespace
 {
+    bool isDigits(const std::string& text)
+    {
+        if (text.empty())
+            return false;
+
+        for (char ch : text)
+        {
+            if (ch < '0' || ch > '9')
+                return false;
+        }
+
+        return true;
+    }
     bool isLeapYear(int year)
     {
         return (year % 400 == 0) ||
@@ -35,4 +48,40 @@ bool isValidDate(const Date& date)
 
     return date.day >= 1 &&
            date.day <= daysInMonth(date.month, date.year);
+}
+bool parseDate(const std::string& text, Date& date)
+{
+    if (text.size() != 10 ||
+        text[2] != '.' ||
+        text[5] != '.')
+    {
+        return false;
+    }
+
+    const std::string dayText = text.substr(0, 2);
+    const std::string monthText = text.substr(3, 2);
+    const std::string yearText = text.substr(6, 4);
+
+    if (!isDigits(dayText) ||
+        !isDigits(monthText) ||
+        !isDigits(yearText))
+    {
+        return false;
+    }
+
+    date.day =
+        (dayText[0] - '0') * 10 +
+        (dayText[1] - '0');
+
+    date.month =
+        (monthText[0] - '0') * 10 +
+        (monthText[1] - '0');
+
+    date.year =
+        (yearText[0] - '0') * 1000 +
+        (yearText[1] - '0') * 100 +
+        (yearText[2] - '0') * 10 +
+        (yearText[3] - '0');
+
+    return isValidDate(date);
 }

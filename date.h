@@ -11,5 +11,6 @@ struct Date
 };
 
 bool isValidDate(const Date& date);
+bool parseDate(const std::string& text, Date& date);
 
 #endif
