@@ -5,4 +5,4 @@
 
 std::string process(const std::string& input);
 
-#endifff
+#endif
