@@ -76,5 +76,24 @@ std::string process(const std::string& input)
                "цілим числом від 0 до 1000000.\n";
     }
 
-    return "Вхідні дані коректні.\n";
+    Date deadline{};
+
+    if (!calculateDeadline(startDate, workingDays, deadline))
+    {
+        return "Помилка: кінцева дата виходить за "
+               "підтримуваний діапазон років 0001-9999.\n";
+    }
+
+    std::ostringstream output;
+
+    output << "Початкова дата: "
+           << formatDate(startDate) << '\n';
+
+    output << "Кількість робочих днів: "
+           << workingDays << '\n';
+
+    output << "Кінцева дата: "
+           << formatDate(deadline) << '\n';
+
+    return output.str();
 }
