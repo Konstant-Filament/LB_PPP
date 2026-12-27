@@ -1,6 +1,9 @@
 #include "date.h"
+
+#include <fstream>
 #include <iomanip>
 #include <sstream>
+#include <vector>
 
 namespace
 {
@@ -78,6 +81,22 @@ namespace
         return (year + year / 4 - year / 100 + year / 400 +
                 offsets[date.month - 1] + date.day) % 7;
     }
+    bool isHoliday(
+    const Date& date,
+    const std::vector<Date>& holidays)
+    {
+        for (const Date& holiday : holidays)
+        {
+            if (date.day == holiday.day &&
+                date.month == holiday.month &&
+                date.year == holiday.year)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
 
 bool isValidDate(const Date& date)
@@ -147,9 +166,38 @@ bool isWeekend(const Date& date)
 
     return weekday == 0 || weekday == 6;
 }
+bool loadHolidays(
+    const std::string& filename,
+    std::vector<Date>& holidays)
+{
+    std::ifstream file(filename);
+
+    if (!file.is_open())
+        return false;
+
+    holidays.clear();
+
+    std::string line;
+
+    while (std::getline(file, line))
+    {
+        if (line.empty())
+            continue;
+
+        Date holiday{};
+
+        if (!parseDate(line, holiday))
+            return false;
+
+        holidays.push_back(holiday);
+    }
+
+        return file.eof();
+}
 bool calculateDeadline(
     const Date& startDate,
     int workingDays,
+    const std::vector<Date>& holidays,
     Date& resultDate)
 {
     if (!isValidDate(startDate) || workingDays < 0)
@@ -163,8 +211,11 @@ bool calculateDeadline(
         if (!moveToNextDay(resultDate))
             return false;
 
-        if (!isWeekend(resultDate))
+        if (!isWeekend(resultDate) &&
+            !isHoliday(resultDate, holidays))
+        {
             ++addedWorkingDays;
+        }
     }
 
     return true;

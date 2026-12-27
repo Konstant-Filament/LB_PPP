@@ -1,7 +1,5 @@
 #include "app.h"
-
 #include "date.h"
-
 #include <sstream>
 
 namespace
@@ -76,14 +74,25 @@ std::string process(const std::string& input)
                "цілим числом від 0 до 1000000.\n";
     }
 
+    std::vector<Date> holidays;
+
+    if (!loadHolidays("holidays.txt", holidays))
+    {
+        return "Помилка: не вдалося завантажити "
+               "файл святкових днів.\n";
+    }
+
     Date deadline{};
 
-    if (!calculateDeadline(startDate, workingDays, deadline))
+    if (!calculateDeadline(
+            startDate,
+            workingDays,
+            holidays,
+            deadline))
     {
         return "Помилка: кінцева дата виходить за "
                "підтримуваний діапазон років 0001-9999.\n";
     }
-
     std::ostringstream output;
 
     output << "Початкова дата: "
