@@ -1,3 +1,4 @@
+
 #include "date.h"
 
 #include <fstream>
@@ -20,6 +21,7 @@ namespace
 
         return true;
     }
+
     bool isLeapYear(int year)
     {
         return (year % 400 == 0) ||
@@ -41,6 +43,7 @@ namespace
 
         return days[month - 1];
     }
+
     bool moveToNextDay(Date& date)
     {
         if (date.day < daysInMonth(date.month, date.year))
@@ -66,6 +69,33 @@ namespace
 
         return false;
     }
+
+    bool moveToPreviousDay(Date& date)
+    {
+        if (date.day > 1)
+        {
+            --date.day;
+            return true;
+        }
+
+        if (date.month > 1)
+        {
+            --date.month;
+            date.day = daysInMonth(date.month, date.year);
+            return true;
+        }
+
+        if (date.year > 1)
+        {
+            --date.year;
+            date.month = 12;
+            date.day = 31;
+            return true;
+        }
+
+        return false;
+    }
+
     int weekdaySundayZero(const Date& date)
     {
         // 0 — воскресенье, 1 — понедельник, ..., 6 — суббота.
@@ -110,6 +140,7 @@ bool isValidDate(const Date& date)
     return date.day >= 1 &&
            date.day <= daysInMonth(date.month, date.year);
 }
+
 bool parseDate(const std::string& text, Date& date)
 {
     if (text.size() != 10 ||
@@ -146,6 +177,7 @@ bool parseDate(const std::string& text, Date& date)
 
     return isValidDate(date);
 }
+
 std::string formatDate(const Date& date)
 {
     std::ostringstream output;
@@ -157,6 +189,7 @@ std::string formatDate(const Date& date)
 
     return output.str();
 }
+
 bool isWeekend(const Date& date)
 {
     if (!isValidDate(date))
@@ -194,27 +227,39 @@ bool loadHolidays(
 
         return file.eof();
 }
+
 bool calculateDeadline(
     const Date& startDate,
     int workingDays,
     const std::vector<Date>& holidays,
     Date& resultDate)
 {
-    if (!isValidDate(startDate) || workingDays < 0)
+    if (!isValidDate(startDate))
         return false;
 
     resultDate = startDate;
-    int addedWorkingDays = 0;
 
-    while (addedWorkingDays < workingDays)
+    long long remaining = workingDays;
+
+    while (remaining != 0)
     {
-        if (!moveToNextDay(resultDate))
+        bool moved = false;
+
+        if (remaining > 0)
+            moved = moveToNextDay(resultDate);
+        else
+            moved = moveToPreviousDay(resultDate);
+
+        if (!moved)
             return false;
 
         if (!isWeekend(resultDate) &&
             !isHoliday(resultDate, holidays))
         {
-            ++addedWorkingDays;
+            if (remaining > 0)
+                --remaining;
+            else
+                ++remaining;
         }
     }
 
