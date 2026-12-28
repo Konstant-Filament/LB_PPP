@@ -1,5 +1,5 @@
-#include "app.h"
 
+#include "app.h"
 #include "date.h"
 
 #include <sstream>
@@ -13,10 +13,24 @@ namespace
         if (text.empty())
             return false;
 
+        std::size_t position = 0;
+        bool negative = false;
+
+        if (text[position] == '-' || text[position] == '+')
+        {
+            negative = text[position] == '-';
+            ++position;
+        }
+
+        if (position == text.size())
+            return false;
+
         int value = 0;
 
-        for (char ch : text)
+        for (; position < text.size(); ++position)
         {
+            char ch = text[position];
+
             if (ch < '0' || ch > '9')
                 return false;
 
@@ -28,7 +42,7 @@ namespace
             value = value * 10 + digit;
         }
 
-        workingDays = value;
+        workingDays = negative ? -value : value;
 
         return true;
     }
@@ -73,7 +87,7 @@ std::string process(const std::string& input)
     if (!parseWorkingDays(daysText, workingDays))
     {
         return "Помилка: кількість робочих днів має бути "
-               "цілим числом від 0 до 1000000.\n";
+               "цілим числом від -1000000 до 1000000.\n";
     }
 
     Date deadline{};
